@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIPARKIR — Smart Campus Parking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-role="guest">
+
+  <!-- Ambient Animated Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Role Transition Splash Overlay -->
+  <div id="auth-curtain" class="auth-curtain" aria-hidden="true">
+    <div class="curtain-card">
+      <div class="curtain-logo">🅿</div>
+      <div class="curtain-title" id="curtain-title">Memuat Workspace...</div>
+      <div class="curtain-sub" id="curtain-sub">Menyiapkan hak akses sesi Anda</div>
+      <div class="curtain-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGIN & REGISTRASI SPLIT-SCREEN
+       ========================================================= -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-left">
+      <div class="auth-topbar">
+        <div class="brand">
+          <div class="brand-mark animated-logo">🅿</div>
+          <div class="brand-info">
+            <b>SIPARKIR</b>
+            <small>Universitas Esa Unggul · Kebon Jeruk</small>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="auth-theme-btn" title="Ganti Mode Gelap/Terang" aria-label="Ganti Tema">
+          <span class="theme-ico">☀</span>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <div class="auth-tab-slider" id="auth-tab-slider"></div>
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Masuk Akun</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Daftar User Baru</button>
+        </div>
+
+        <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
+
+        <!-- PANEL LOGIN -->
+        <form id="login-form" class="auth-panel active" novalidate>
+          <div class="auth-heading">
+            <h1>Masuk ke Sistem</h1>
+            <p>Gunakan akun terdaftar (Username, NIM, atau NIP) untuk mengakses portal parkir kampus.</p>
+          </div>
+
+          <div class="field">
+            <label for="login-username">Username / NIM / NIP</label>
+            <div class="input-icon-wrap">
+              <span class="input-ico">👤</span>
+              <input id="login-username" name="username" type="text" placeholder="Masukkan username atau NIM/NIP" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="input-icon-wrap">
+              <span class="input-ico">🔒</span>
+              <input id="login-password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+              <button type="button" class="pw-eye" id="toggle-login-pw" aria-label="Lihat password">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit-btn">
+            <span>Masuk</span>
+            <span class="btn-arrow">→</span>
+          </button>
+
+          <div class="auth-security-note">
+            <span>🔒</span>
+            <small>Sesi terenkripsi &amp; hak akses otomatis disesuaikan berdasarkan kredensial akun.</small>
+          </div>
+        </form>
+
+        <!-- PANEL REGISTRASI -->
+        <form id="register-form" class="auth-panel" novalidate>
+          <div class="auth-heading">
+            <h1>Buat Akun User Kampus</h1>
+            <p>Lengkapi data civitas kampus Anda untuk mendaftarkan kendaraan dan mengakses layanan parkir.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-fullname">Nama Lengkap</label>
+              <input id="reg-fullname" name="fullName" type="text" required>
+            </div>
+            <div class="field">
+              <label for="reg-username">Username</label>
+              <input id="reg-username" name="username" type="text" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="reg-category">Kategori Civitas</label>
+              <select id="reg-category" name="category">
+                <option value="Mahasiswa">Mahasiswa</option>
+                <option value="Dosen">Dosen</option>
+                <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+                <option value="Orang Luar">Orang Luar</option>
+                <option value="Karyawan">Karyawan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-identity">NIM / NIP</label>
+              <input id="reg-identity" name="identity" type="text" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Password (minimal 6 karakter)</label>
+            <div class="input-icon-wrap">
+              <span class="input-ico">🔒</span>
+              <input id="reg-password" name="password" type="password" required>
+              <button type="button" class="pw-eye" id="toggle-reg-pw" aria-label="Lihat password">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-emerald btn-block btn-lg" id="reg-submit-btn">
+            <span>Daftar &amp; Masuk ke Portal User</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        <span>SIPARKIR v2.0 · RBAC Ready</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =========================================================
+       MAIN WORKSPACE (ADMIN & USER PORTAL)
+       ========================================================= -->
+  <div id="app-shell" class="app hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark">🅿</div>
+          <div class="brand-info">
+            <b>SIPARKIR</b>
+            <small>Campus Parking</small>
+          </div>
+        </div>
+        <div class="role-banner" id="sidebar-role-badge">
+          <span class="role-dot"></span>
+          <span id="sidebar-role-text">ADMIN CONTROL</span>
+        </div>
+      </div>
+
+      <div class="nav-scroll">
+        <div class="nav-label" id="nav-section-label">Menu Utama</div>
+        <nav class="nav" id="sidebar-nav"></nav>
+      </div>
+
+      <div class="side-footer">
+        <div class="side-user">
+          <div class="side-avatar" id="side-avatar">A</div>
+          <div class="side-user-info">
+            <b id="side-user-name">Administrator</b>
+            <span id="side-user-meta">Super Admin</span>
+          </div>
+        </div>
+        <div class="side-actions">
+          <button type="button" class="side-btn" onclick="toggleTheme()" title="Ganti Tema">
+            <span class="theme-ico">☀</span> Tema
+          </button>
+          <button type="button" class="side-btn danger" onclick="logout()">
+            <span>⎋</span> Keluar
+          </button>
+        </div>
+        <div class="side-university">Universitas Esa Unggul · Kebon Jeruk</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" onclick="toggleMobileSidebar(true)" aria-label="Buka Menu">☰</button>
+          <div class="crumb">
+            <span>SIPARKIR</span>
+            <span class="crumb-sep">›</span>
+            <span id="crumb-role" class="crumb-role">Admin</span>
+            <span class="crumb-sep">›</span>
+            <strong id="crumb">Dashboard</strong>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div id="java-status" class="status-chip"><span class="dot"></span><span id="java-status-text">Java: Fallback</span></div>
+          <div class="date-chip" id="today"></div>
+          <button type="button" class="icon-btn notif-btn" onclick="toggleNotifDrawer()" title="Notifikasi">
+            <span>🔔</span>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+          <button type="button" class="icon-btn" onclick="toggleTheme()" title="Ganti Mode Tampilan">
+            <span class="theme-ico">☀</span>
+          </button>
+          <div class="profile" onclick="openProfileModal()" title="Info Akun &amp; Ganti Sesi">
+            <span class="avatar" id="top-avatar">A</span>
+            <div class="profile-meta">
+              <div class="profile-name" id="top-name">Administrator</div>
+              <div class="profile-role" id="top-role">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- =================================================
+             HALAMAN KHUSUS ADMIN
+             ================================================= -->
+        <section class="page" id="page-dashboard" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin Command Center</div>
+              <h1>Dashboard Operasional Parkir</h1>
+              <div class="sub">Pantau okupansi area, data kendaraan, gerbang masuk/keluar, dan performa Eco Kampus secara real-time.</div>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-primary" onclick="openModal('entry')">＋ Kendaraan Masuk</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat stagger" style="--i:0;--stat-glow:#4f7cff;--stat-bg:#4f7cff20;--stat-border:#4f7cff30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Kapasitas</span><span class="stat-icon-wrap">🅿</span></div>
+              <strong id="s-cap">0</strong>
+              <small>Slot dari seluruh area kampus</small>
+              <div class="stat-trend neutral">↔ Semua zona aktif</div>
+            </div>
+            <div class="stat stagger" style="--i:1;--stat-glow:#10b981;--stat-bg:#10b98120;--stat-border:#10b98130">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Parkir Terisi</span><span class="stat-icon-wrap">🚘</span></div>
+              <strong id="s-used">0</strong>
+              <small>Kendaraan sedang di dalam</small>
+              <div class="stat-trend up" id="s-occ-rate">0% okupansi</div>
+            </div>
+            <div class="stat stagger" style="--i:2;--stat-glow:#22d3ee;--stat-bg:#22d3ee20;--stat-border:#22d3ee30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Slot Tersedia</span><span class="stat-icon-wrap">✓</span></div>
+              <strong id="s-free">0</strong>
+              <small>Slot kosong siap pakai</small>
+              <div class="stat-trend neutral">● Real-time</div>
+            </div>
+            <div class="stat stagger" style="--i:3;--stat-glow:#a855f7;--stat-bg:#a855f720;--stat-border:#a855f730">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Laporan Insiden Baru</span><span class="stat-icon-wrap">🛡</span></div>
+              <strong id="s-pending">0</strong>
+              <small>Menunggu penanganan Admin</small>
+              <div class="stat-trend warn" id="s-today-badge">0 trx hari ini</div>
+            </div>
+          </div>
+
+          <div class="eco-banner stagger" style="--i:4">
+            <div>
+              <div class="eco-banner-num" id="dash-eco-total">0</div>
+              <div class="eco-banner-label">🌱 Total Eco Point Kampus Terkumpul</div>
+            </div>
+            <div class="eco-banner-desc">Program apresiasi transportasi ramah lingkungan Universitas Esa Unggul. Kelola poin dan pantau peringkat civitas!</div>
+            <button class="btn btn-secondary" onclick="go('ecopoint')">Kelola Eco Point →</button>
+          </div>
+
+          <div class="grid2">
+            <div class="panel stagger" style="--i:5">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <div class="panel-title-icon">📊</div>
+                  <div><h3>Visualisasi Okupansi &amp; Komposisi</h3></div>
+                </div>
+                <small>Grafik interaktif area &amp; jenis</small>
+              </div>
+              <div id="dash-charts" class="chart-split"></div>
+            </div>
+
+            <div class="panel stagger" style="--i:6">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <div class="panel-title-icon">📍</div>
+                  <div><h3>Kondisi Area Parkir</h3></div>
+                </div>
+                <small>Terisi / kapasitas</small>
+              </div>
+              <div id="dash-areas"></div>
+            </div>
+          </div>
+
+          <div class="panel stagger" style="--i:7">
+            <div class="panel-head">
+              <div class="panel-title">
+                <div class="panel-title-icon">⚡</div>
+                <div><h3>Aktivitas Gerbang Terbaru</h3></div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="go('transaksi')">Lihat Semua →</button>
+            </div>
+            <div id="dash-recent"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-kendaraan" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Master Data Kendaraan</div>
+              <h1>Data Kendaraan</h1>
+              <div class="sub">Kelola seluruh data kendaraan civitas yang terdaftar di sistem parkir.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('vehicle')">＋ Tambah Kendaraan</button>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <div class="search-wrap">
+                <input class="search" id="vehicle-search" placeholder="Cari plat nomor, nama pemilik, atau NIM/NIP..." oninput="renderVehicles()">
+              </div>
+            </div>
+            <div id="vehicle-table"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-area" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Parking Management</div>
+              <h1>Area &amp; Slot Parkir</h1>
+              <div class="sub">Kelola kapasitas area parkir dan pantau keterisian slot secara real-time.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('area')">＋ Tambah Area</button>
+          </div>
+          <div id="area-list" class="area-grid"></div>
+        </section>
+
+        <section class="page" id="page-transaksi" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Gate Control &amp; Tarif Java</div>
+              <h1>Transaksi Masuk / Keluar</h1>
+              <div class="sub">Catat kendaraan masuk, proses kendaraan keluar dengan perhitungan tarif otomatis (Java Service), dan cetak struk.</div>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary" onclick="openFeeCalculator()">🧮 Simulasi Tarif Java</button>
+              <button class="btn btn-primary" onclick="openModal('entry')">＋ Catat Masuk</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="toolbar">
+              <div class="search-wrap">
+                <input class="search" id="trx-search" placeholder="Cari plat nomor atau pengendara..." oninput="renderTransactions()">
+              </div>
+              <div class="filter-pills" id="trx-status-filters">
+                <button type="button" class="f-pill active" data-filter="all" onclick="setTrxFilter('all')">Semua</button>
+                <button type="button" class="f-pill" data-filter="Di Dalam" onclick="setTrxFilter('Di Dalam')">Di Dalam</button>
+                <button type="button" class="f-pill" data-filter="Menunggu Pembayaran" onclick="setTrxFilter('Menunggu Pembayaran')">Menunggu Pembayaran</button>
+                <button type="button" class="f-pill" data-filter="Sudah Keluar" onclick="setTrxFilter('Sudah Keluar')">Sudah Keluar</button>
+              </div>
+            </div>
+            <div id="trx-table"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-tamu" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Visitor Service</div>
+              <h1>Parkir Tamu</h1>
+              <div class="sub">Kelola kendaraan pengunjung sementara dan pembayaran tarif parkir tamu.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('guest')">＋ Daftarkan Tamu</button>
+          </div>
+          <div class="panel"><div id="guest-table"></div></div>
+        </section>
+
+        <section class="page" id="page-pelanggaran" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Laporan Pelanggan</div>
+              <h1>Laporan</h1>
+              <div class="sub">Tindak lanjuti dan balas laporan dari pelanggan/pengguna parkir kampus.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('violation')">＋ Tambah Laporan</button>
+          </div>
+          <div class="panel"><div id="violation-table"></div></div>
+        </section>
+
+        <section class="page" id="page-ecopoint" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Green Campus Rewards</div>
+              <h1>Manajemen Eco Point</h1>
+              <div class="sub">Reward diberikan otomatis saat kendaraan listrik check-in ke area kampus.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('eco')">＋ Catat Reward EV</button>
+          </div>
+          <div class="stats">
+            <div class="stat" style="--stat-glow:#10b981;--stat-bg:#10b98120;--stat-border:#10b98130">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Eco Point</span><span class="stat-icon-wrap">🌱</span></div>
+              <strong id="eco-total">0</strong>
+              <small>Akumulasi seluruh peserta</small>
+            </div>
+            <div class="stat" style="--stat-glow:#4f7cff;--stat-bg:#4f7cff20;--stat-border:#4f7cff30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Peserta Aktif</span><span class="stat-icon-wrap">👥</span></div>
+              <strong id="eco-participants">0</strong>
+              <small>Civitas yang mengumpulkan poin</small>
+            </div>
+            <div class="stat" style="--stat-glow:#f59e0b;--stat-bg:#f59e0b20;--stat-border:#f59e0b30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Aktivitas Tercatat</span><span class="stat-icon-wrap">📋</span></div>
+              <strong id="eco-count">0</strong>
+              <small>Total aktivitas hijau</small>
+            </div>
+            <div class="stat" style="--stat-glow:#a855f7;--stat-bg:#a855f720;--stat-border:#a855f730">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Poin Tertinggi</span><span class="stat-icon-wrap">🏆</span></div>
+              <strong id="eco-top">0</strong>
+              <small>Skor peserta peringkat 1</small>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title"><div class="panel-title-icon">🏆</div><h3>Peringkat Peserta</h3></div><small>Top Eco Riders</small></div>
+              <div id="eco-leaderboard"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title"><div class="panel-title-icon">📝</div><h3>Riwayat Aktivitas</h3></div><small>Catatan Eco Point</small></div>
+              <div id="eco-history"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-laporan" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Analytics &amp; Python</div>
+              <h1>Laporan &amp; Statistik</h1>
+              <div class="sub">Rekap transaksi, analisis otomatis Python <code>analisis.py</code>, dan ekspor laporan CSV.</div>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary" onclick="runPythonAnalysis()">🐍 Jalankan Analisis Python</button>
+              <button class="btn btn-primary" onclick="exportCSV()">⬇ Export CSV</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat" style="--stat-glow:#4f7cff;--stat-bg:#4f7cff20;--stat-border:#4f7cff30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Kendaraan</span><span class="stat-icon-wrap">🚘</span></div>
+              <strong id="r-vehicle">0</strong>
+            </div>
+            <div class="stat" style="--stat-glow:#10b981;--stat-bg:#10b98120;--stat-border:#10b98130">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Transaksi</span><span class="stat-icon-wrap">⇄</span></div>
+              <strong id="r-in">0</strong>
+            </div>
+            <div class="stat" style="--stat-glow:#22d3ee;--stat-bg:#22d3ee20;--stat-border:#22d3ee30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Pendapatan</span><span class="stat-icon-wrap">💰</span></div>
+              <strong id="r-rev">Rp 0</strong>
+            </div>
+            <div class="stat" style="--stat-glow:#f43f5e;--stat-bg:#f43f5e20;--stat-border:#f43f5e30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Total Laporan</span><span class="stat-icon-wrap">⚑</span></div>
+              <strong id="r-violation">0</strong>
+            </div>
+          </div>
+          <div id="python-analysis-box" class="panel" style="display:none"></div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title"><div class="panel-title-icon">📊</div><h3>Rekap Semua Transaksi</h3></div><small>Data lengkap parkir</small></div>
+            <div id="report-table"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-users" data-roles="admin">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">Admin · Access Control (RBAC)</div>
+              <h1>Manajemen Akun Pengguna</h1>
+              <div class="sub">Kelola akun Administrator dan User (Mahasiswa / Dosen / Staf) yang dapat mengakses SIPARKIR.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('new_user')">＋ Tambah Akun</button>
+          </div>
+          <div class="panel"><div id="users-table"></div></div>
+        </section>
+
+        <!-- =================================================
+             HALAMAN KHUSUS USER (CIVITAS KAMPUS)
+             ================================================= -->
+        <section class="page" id="page-user-home" data-roles="user">
+          <div class="user-hero-banner stagger" style="--i:0">
+            <div class="user-hero-copy">
+              <div class="eyebrow emerald">Portal Civitas · User Workspace</div>
+              <h1 id="user-greeting">Halo, Pengguna!</h1>
+              <p id="user-subgreeting">Pantau status parkir Anda, cek ketersediaan area real-time sebelum berangkat, dan kelola E-Pass QR.</p>
+            </div>
+            <div class="user-hero-actions">
+              <button class="btn btn-emerald" onclick="openModal('user_checkin')">📷 Check-In</button>
+              <button class="btn btn-primary" onclick="openModal('user_checkout')">⬆ Check-Out</button>
+              <button class="btn btn-secondary" onclick="openModal('user_vehicle')">＋ Daftarkan Kendaraan</button>
+            </div>
+          </div>
+
+          <!-- Status Parkir Aktif Milik User -->
+          <div id="user-active-parking-card" class="stagger" style="--i:1"></div>
+
+          <div class="stats">
+            <div class="stat stagger" style="--i:2;--stat-glow:#10b981;--stat-bg:#10b98120;--stat-border:#10b98130">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Kendaraan</span><span class="stat-icon-wrap">🚘</span></div>
+              <strong id="u-veh-count">0</strong>
+              <small id="u-veh-verified">0 terdaftar aktif</small>
+            </div>
+            <div class="stat stagger" style="--i:3;--stat-glow:#06b6d4;--stat-bg:#06b6d420;--stat-border:#06b6d430">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Slot Kampus Kosong</span><span class="stat-icon-wrap">🅿</span></div>
+              <strong id="u-free-slots">0</strong>
+              <small>Tersedia sekarang di seluruh area</small>
+            </div>
+            <div class="stat stagger" style="--i:4;--stat-glow:#f59e0b;--stat-bg:#f59e0b20;--stat-border:#f59e0b30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Eco Point</span><span class="stat-icon-wrap">🌱</span></div>
+              <strong id="u-eco-points">0</strong>
+              <small id="u-eco-rank">Peringkat #— di kampus</small>
+            </div>
+            <div class="stat stagger" style="--i:5;--stat-glow:#4f7cff;--stat-bg:#4f7cff20;--stat-border:#4f7cff30">
+              <div class="stat-glow"></div>
+              <div class="stat-top"><span class="stat-label">Riwayat Parkir</span><span class="stat-icon-wrap">🕒</span></div>
+              <strong id="u-trx-count">0</strong>
+              <small>Total kunjungan tercatat</small>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="panel stagger" style="--i:6">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <div class="panel-title-icon">📍</div>
+                  <div><h3>Ketersediaan Parkir Kampus Live</h3></div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="go('user-areas')">Lihat Area Parkir →</button>
+              </div>
+              <div id="user-home-areas"></div>
+            </div>
+
+            <div class="panel stagger" style="--i:7">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <div class="panel-title-icon">🎫</div>
+                  <div><h3>Kendaraan &amp; E-Pass</h3></div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="go('user-vehicles')">Kelola →</button>
+              </div>
+              <div id="user-home-vehicles"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-user-vehicles" data-roles="user">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow emerald">Portal User · Garage</div>
+              <h1>Kendaraan &amp; E-Pass QR</h1>
+              <div class="sub">Daftarkan kendaraan pribadi Anda untuk langsung mendapatkan E-Pass QR resmi kampus.</div>
+            </div>
+            <button class="btn btn-emerald" onclick="openModal('user_vehicle')">＋ Daftarkan Kendaraan</button>
+          </div>
+          <div id="user-vehicles-grid" class="user-vehicle-grid"></div>
+        </section>
+
+        <section class="page" id="page-user-areas" data-roles="user">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow emerald">Portal User · Live Monitor</div>
+              <h1>Cek Area &amp; Slot Parkir Kosong</h1>
+              <div class="sub">Lihat kondisi area parkir secara real-time (Read-Only) agar Anda langsung menuju zona yang tersedia.</div>
+            </div>
+            <div class="filter-pills" id="user-area-kind-filter">
+              <button type="button" class="f-pill active" onclick="setUserAreaFilter('all')">Semua Jenis</button>
+              <button type="button" class="f-pill" onclick="setUserAreaFilter('Motor')">Motor</button>
+              <button type="button" class="f-pill" onclick="setUserAreaFilter('Mobil')">Mobil / Truk</button>
+            </div>
+          </div>
+          <div id="user-area-list" class="area-grid"></div>
+        </section>
+
+        <section class="page" id="page-user-history" data-roles="user">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow emerald">Portal User · Activity Log</div>
+              <h1>Riwayat Parkir</h1>
+              <div class="sub">Daftar aktivitas masuk dan keluar kendaraan milik Anda beserta tiket digital.</div>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-emerald" onclick="openModal('user_checkin')">📷 Check-In</button>
+              <button class="btn btn-primary" onclick="openModal('user_checkout')">⬆ Check-Out</button>
+            </div>
+          </div>
+          <div class="panel"><div id="user-history-table"></div></div>
+        </section>
+
+        <section class="page" id="page-user-reports" data-roles="user">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow emerald">Portal User · Layanan Laporan</div>
+              <h1>Laporan</h1>
+              <div class="sub">Kirim laporan kehilangan, kerusakan, atau keluhan parkir dan lihat balasan langsung dari Admin.</div>
+            </div>
+            <button class="btn btn-emerald" onclick="openModal('user_report')">＋ Kirim Laporan</button>
+          </div>
+          <div class="panel"><div id="user-reports-table"></div></div>
+        </section>
+
+        <section class="page" id="page-user-eco" data-roles="user">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow emerald">Portal User · Green Campus</div>
+              <h1>Eco Point</h1>
+              <div class="sub">Dapatkan +20 Eco Point otomatis saat check-in ke kampus menggunakan kendaraan listrik.</div>
+            </div>
+            <span class="pill green">⚡ Reward otomatis saat check-in EV</span>
+          </div>
+          <div id="user-eco-level-card" class="panel"></div>
+          <div class="grid2">
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title"><div class="panel-title-icon">🏆</div><h3>Leaderboard Kampus</h3></div><small>Posisi Anda disorot</small></div>
+              <div id="user-eco-leaderboard"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title"><div class="panel-title-icon">📝</div><h3>Riwayat Eco Point</h3></div><small>Aktivitas tercatat</small></div>
+              <div id="user-eco-history"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL FORM DINAMIS
+       ========================================================= -->
+  <div class="modal-back" id="modal-back" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Tambah Data</h2>
+        <button type="button" class="close" onclick="closeModal()">×</button>
+      </div>
+      <form id="modal-form" onsubmit="submitForm(event)">
+        <div id="modal-fields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary" id="modal-submit-btn" type="submit">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL E-PASS QR / STRUK PARKIR DIGITAL
+       ========================================================= -->
+  <div class="modal-back" id="pass-modal-back" onclick="if(event.target===this)closePassModal()">
+    <div class="modal pass-modal">
+      <div class="modal-head">
+        <h2 id="pass-modal-title">E-Pass Parkir Kampus</h2>
+        <button type="button" class="close" onclick="closePassModal()">×</button>
+      </div>
+      <div id="pass-modal-body"></div>
+      <div class="modal-actions no-print">
+        <button type="button" class="btn btn-secondary" onclick="closePassModal()">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NOTIFICATION SLIDE-OVER DRAWER
+       ========================================================= -->
+  <div class="drawer-back" id="notif-drawer" onclick="if(event.target===this)toggleNotifDrawer(false)">
+    <div class="drawer">
+      <div class="modal-head">
+        <h2>Notifikasi &amp; Aktivitas</h2>
+        <button type="button" class="close" onclick="toggleNotifDrawer(false)">×</button>
+      </div>
+      <div id="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+</body>
+</html>
